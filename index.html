@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platform Tugas Online</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .task-card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .task-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div id="app" class="container mx-auto p-4 md:p-8">
+
+        <!-- Layar Login -->
+        <div id="login-screen">
+            <div class="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden md:max-w-2xl mt-10">
+                <div class="p-8">
+                    <div class="tracking-wide text-2xl text-indigo-600 font-bold text-center">Selamat Datang!</div>
+                    <p class="mt-2 text-gray-500 text-center">Silakan login untuk melanjutkan</p>
+                    
+                    <div class="mt-6">
+                        <!-- Tabs for login -->
+                        <div class="flex border-b">
+                            <button id="student-login-tab" class="flex-1 py-2 text-center font-semibold text-indigo-600 border-b-2 border-indigo-600">Siswa</button>
+                            <button id="teacher-login-tab" class="flex-1 py-2 text-center font-semibold text-gray-500">Guru</button>
+                        </div>
+
+                        <!-- Form Login Siswa -->
+                        <form id="student-login-form" class="mt-6">
+                            <div class="mb-4">
+                                <label for="student-name" class="block text-gray-700 text-sm font-bold mb-2">Nama Lengkap</label>
+                                <input type="text" id="student-name" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" required>
+                            </div>
+                            <div class="mb-4">
+                                <label for="student-class" class="block text-gray-700 text-sm font-bold mb-2">Kelas</label>
+                                <input type="text" id="student-class" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" required>
+                            </div>
+                            <div class="mb-6">
+                                <label for="student-password" class="block text-gray-700 text-sm font-bold mb-2">Password</label>
+                                <input type="password" id="student-password" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline" required>
+                            </div>
+                            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
+                                Login sebagai Siswa
+                            </button>
+                        </form>
+
+                        <!-- Form Login Guru -->
+                        <form id="teacher-login-form" class="mt-6 hidden">
+                            <div class="mb-4">
+                                <label for="teacher-username" class="block text-gray-700 text-sm font-bold mb-2">Username</label>
+                                <input type="text" id="teacher-username" value="ani" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" required>
+                            </div>
+                            <div class="mb-6">
+                                <label for="teacher-password" class="block text-gray-700 text-sm font-bold mb-2">Password</label>
+                                <input type="password" id="teacher-password" value="gurukeren" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline" required>
+                            </div>
+                            <button type="submit" class="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
+                                Login sebagai Guru
+                            </button>
+                        </form>
+                        <p id="login-error" class="text-red-500 text-xs italic mt-4 text-center"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Siswa -->
+        <div id="student-dashboard" class="hidden">
+            <header class="flex justify-between items-center mb-6 bg-white p-4 rounded-lg shadow-md">
+                <div>
+                    <h1 class="text-2xl font-bold text-indigo-600">Dashboard Siswa</h1>
+                    <p class="text-gray-600">Selamat datang, <span id="student-welcome-name" class="font-semibold"></span>!</p>
+                </div>
+                <button id="student-logout-btn" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded">
+                    Logout
+                </button>
+            </header>
+            <main>
+                <h2 class="text-xl font-semibold mb-4">Daftar Tugas (<span id="student-class-display"></span>)</h2>
+                <div id="student-task-list" class="flex flex-col space-y-4">
+                    <!-- Daftar tugas akan muncul di sini -->
+                </div>
+            </main>
+        </div>
+
+        <!-- Dashboard Guru -->
+        <div id="teacher-dashboard" class="hidden">
+            <header class="flex justify-between items-center mb-6 bg-white p-4 rounded-lg shadow-md">
+                 <div>
+                    <h1 class="text-2xl font-bold text-teal-600">Dashboard Guru</h1>
+                    <p class="text-gray-600">Selamat datang, <span id="teacher-welcome-name" class="font-semibold"></span>!</p>
+                </div>
+                <button id="teacher-logout-btn" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded">
+                    Logout
+                </button>
+            </header>
+            
+            <main class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Kolom Manajemen -->
+                <div class="md:col-span-1 bg-white p-6 rounded-lg shadow-md">
+                    <div id="management-panel">
+                        <h3 class="text-lg font-semibold border-b pb-2 mb-4">Manajemen</h3>
+                        <!-- Form Tambah Kelas -->
+                        <form id="add-class-form" class="mb-6">
+                            <h4 class="font-semibold mb-2">Tambah Kelas Baru</h4>
+                            <input type="text" id="new-class-name" placeholder="Nama Kelas (contoh: 10-A)" class="shadow-sm appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline mb-2" required>
+                            <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded">Tambah Kelas</button>
+                        </form>
+
+                        <!-- Form Tambah Siswa -->
+                        <form id="add-student-form" class="mb-6">
+                            <h4 class="font-semibold mb-2">Tambah Siswa Baru</h4>
+                            <input type="text" id="new-student-name" placeholder="Nama Lengkap Siswa" class="shadow-sm appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline mb-2" required>
+                            <select id="new-student-class" class="shadow-sm appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline mb-2" required>
+                                <option value="">Pilih Kelas</option>
+                            </select>
+                             <input type="password" id="new-student-password" placeholder="Password Siswa" class="shadow-sm appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline mb-2" required>
+                            <button type="submit" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded">Tambah Siswa</button>
+                        </form>
+
+                         <!-- Form Tambah Tugas -->
+                        <form id="add-task-form">
+                            <h4 class="font-semibold mb-2">Tambah Tugas Baru</h4>
+                            <input type="text" id="new-task-title" placeholder="Judul Tugas" class="shadow-sm appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline mb-2" required>
+                            <textarea id="new-task-desc" placeholder="Deskripsi Tugas" class="shadow-sm appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline mb-2" required></textarea>
+                            <select id="new-task-type" class="shadow-sm appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline mb-2" required>
+                                <option value="PR">PR</option>
+                                <option value="Proyek">Proyek</option>
+                            </select>
+                            <input type="date" id="new-task-deadline" class="shadow-sm appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline mb-2" required>
+                            <select id="new-task-class" class="shadow-sm appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline mb-2" required>
+                                 <option value="">Pilih Kelas Tujuan</option>
+                            </select>
+                            <button type="submit" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-4 rounded">Tambah Tugas</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Kolom Tampilan Data -->
+                <div class="md:col-span-2 bg-white p-6 rounded-lg shadow-md">
+                     <h3 class="text-lg font-semibold border-b pb-2 mb-4">Daftar Tugas & Pengumpulan</h3>
+                     <div id="teacher-task-view">
+                         <!-- Data tugas dan pengumpulan akan ditampilkan di sini -->
+                     </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal Universal -->
+    <div id="modal" class="fixed inset-0 z-50 items-center justify-center hidden modal-backdrop">
+        <div class="bg-white rounded-lg shadow-xl w-11/12 md:max-w-lg mx-auto p-6 relative max-h-[90vh] overflow-y-auto">
+            <h3 id="modal-title" class="text-xl font-semibold mb-4"></h3>
+            <div id="modal-content">
+                <!-- Konten modal akan diisi oleh JavaScript -->
+            </div>
+            <button id="modal-close-btn" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800">
+                <i class="fas fa-times fa-lg"></i>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Loading Spinner -->
+    <div id="loading-spinner" class="fixed inset-0 z-50 items-center justify-center hidden modal-backdrop">
+        <div class="w-16 h-16 border-4 border-t-transparent border-indigo-500 rounded-full animate-spin"></div>
+    </div>
+
+    <script type="module">
+        // Placeholder for Firebase SDK imports
+        // In a real environment, you'd use:
+        // import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        // import { getFirestore, ... } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        // import { getStorage, ... } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+        
+        // Mocking Firebase for demonstration purposes.
+        // The logic is built to be easily convertible to real Firebase.
+
+        const mockDB = {
+            data: {
+                teachers: [{ id: 'teacher1', username: 'ani', password: 'gurukeren' }],
+                classes: [{ id: 'class1', name: '10-A' }, { id: 'class2', name: '10-B' }],
+                students: [
+                    { id: 'student1', name: 'aminah', classId: 'class1', password: 'siswakeren' },
+                    { id: 'student2', name: 'iqbal', classId: 'class1', password: 'siswakeren' },
+                    { id: 'student3', name: 'naura', classId: 'class1', password: 'siswakeren' },
+                    { id: 'student4', name: 'fahmi', classId: 'class2', password: 'siswakeren' },
+                    { id: 'student5', name: 'siti', classId: 'class2', password: 'siswakeren' },
+                    { id: 'student6', name: 'budi', classId: 'class2', password: 'siswakeren' },
+                ],
+                assignments: [
+                    { id: 'task1', title: 'Tugas Matematika Bab 1', description: 'Kerjakan soal halaman 10-12.', type: 'PR', createdAt: '2025-09-23', deadline: '2025-09-30', classId: 'class1' },
+                     { id: 'task2', title: 'Proyek Biologi Sel', description: 'Buat model 3D sel hewan.', type: 'Proyek', createdAt: '2025-09-24', deadline: '2025-10-10', classId: 'class1' },
+                     { id: 'task3', title: 'Tugas Sejarah Kemerdekaan', description: 'Buat rangkuman tentang proklamasi.', type: 'PR', createdAt: '2025-09-24', deadline: '2025-10-01', classId: 'class2' },
+                ],
+                submissions: []
+            },
+            
+            find(collection, field, value) {
+                return this.data[collection].find(item => item[field] === value);
+            },
+            
+            findAll(collection, field, value) {
+                return this.data[collection].filter(item => item[field] === value);
+            },
+            
+            add(collection, item) {
+                item.id = `${collection}${Date.now()}`;
+                this.data[collection].push(item);
+                return item;
+            },
+
+            update(collection, id, updates) {
+                const item = this.find(collection, 'id', id);
+                if (item) {
+                    Object.assign(item, updates);
+                }
+            }
+        };
+
+        // DOM Elements
+        const studentLoginTab = document.getElementById('student-login-tab');
+        const teacherLoginTab = document.getElementById('teacher-login-tab');
+        const studentLoginForm = document.getElementById('student-login-form');
+        const teacherLoginForm = document.getElementById('teacher-login-form');
+        const loginError = document.getElementById('login-error');
+
+        const screens = {
+            login: document.getElementById('login-screen'),
+            student: document.getElementById('student-dashboard'),
+            teacher: document.getElementById('teacher-dashboard')
+        };
+        
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalContent = document.getElementById('modal-content');
+        const modalCloseBtn = document.getElementById('modal-close-btn');
+        const loadingSpinner = document.getElementById('loading-spinner');
+
+        let currentUser = null;
+
+        // --- App State & Logic ---
+
+        function showScreen(screenName) {
+            Object.values(screens).forEach(screen => screen.classList.add('hidden'));
+            screens[screenName].classList.remove('hidden');
+        }
+        
+        function showLoading(show) {
+            if (show) {
+                loadingSpinner.classList.remove('hidden');
+                loadingSpinner.classList.add('flex');
+            } else {
+                loadingSpinner.classList.add('hidden');
+                loadingSpinner.classList.remove('flex');
+            }
+        }
+
+        function showModal() {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function hideModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            modalContent.innerHTML = '';
+        }
+
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('id-ID', options);
+        }
+        
+        function getStatusBadge(status) {
+            switch (status) {
+                case 'Sudah Dinilai': return `<span class="px-2 py-1 text-xs font-semibold text-green-800 bg-green-200 rounded-full">${status}</span>`;
+                case 'Sudah Dikumpulkan': return `<span class="px-2 py-1 text-xs font-semibold text-blue-800 bg-blue-200 rounded-full">${status}</span>`;
+                case 'Belum Dikumpulkan': return `<span class="px-2 py-1 text-xs font-semibold text-red-800 bg-red-200 rounded-full">${status}</span>`;
+                case 'Terlambat': return `<span class="px-2 py-1 text-xs font-semibold text-yellow-800 bg-yellow-200 rounded-full">${status}</span>`;
+                default: return '';
+            }
+        }
+        
+        // --- Login & Logout ---
+        studentLoginTab.addEventListener('click', () => {
+            studentLoginTab.classList.add('text-indigo-600', 'border-indigo-600');
+            studentLoginTab.classList.remove('text-gray-500');
+            teacherLoginTab.classList.add('text-gray-500');
+            teacherLoginTab.classList.remove('text-indigo-600', 'border-indigo-600');
+            studentLoginForm.classList.remove('hidden');
+            teacherLoginForm.classList.add('hidden');
+        });
+
+        teacherLoginTab.addEventListener('click', () => {
+            teacherLoginTab.classList.add('text-indigo-600', 'border-indigo-600');
+            teacherLoginTab.classList.remove('text-gray-500');
+            studentLoginTab.classList.add('text-gray-500');
+            studentLoginTab.classList.remove('text-indigo-600', 'border-indigo-600');
+            teacherLoginForm.classList.remove('hidden');
+            studentLoginForm.classList.add('hidden');
+        });
+        
+        studentLoginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('student-name').value.trim().toLowerCase();
+            const className = document.getElementById('student-class').value.trim();
+            const password = document.getElementById('student-password').value;
+            loginError.textContent = '';
+
+            const student = mockDB.data.students.find(s => s.name === name && s.password === password);
+            if (student) {
+                const studentClass = mockDB.find('classes', 'id', student.classId);
+                if(studentClass && studentClass.name.toLowerCase() === className.toLowerCase()){
+                    currentUser = { ...student, role: 'student', className: studentClass.name };
+                    sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    renderStudentDashboard();
+                } else {
+                    loginError.textContent = 'Login gagal. Nama, kelas, atau password salah.';
+                }
+            } else {
+                loginError.textContent = 'Login gagal. Nama, kelas, atau password salah.';
+            }
+        });
+
+        teacherLoginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('teacher-username').value.trim();
+            const password = document.getElementById('teacher-password').value;
+            loginError.textContent = '';
+            
+            const teacher = mockDB.find('teachers', 'username', username);
+            if (teacher && teacher.password === password) {
+                currentUser = { ...teacher, role: 'teacher' };
+                sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+                renderTeacherDashboard();
+            } else {
+                loginError.textContent = 'Login gagal. Username atau password salah.';
+            }
+        });
+        
+        function logout() {
+            currentUser = null;
+            sessionStorage.removeItem('currentUser');
+            showScreen('login');
+            // Clear form fields
+            studentLoginForm.reset();
+            teacherLoginForm.reset();
+        }
+
+        document.getElementById('student-logout-btn').addEventListener('click', logout);
+        document.getElementById('teacher-logout-btn').addEventListener('click', logout);
+        
+        // --- Student Dashboard ---
+        function renderStudentDashboard() {
+            showScreen('student');
+            document.getElementById('student-welcome-name').textContent = currentUser.name.charAt(0).toUpperCase() + currentUser.name.slice(1);
+            document.getElementById('student-class-display').textContent = currentUser.className;
+
+            const taskList = document.getElementById('student-task-list');
+            taskList.innerHTML = '';
+            
+            const assignments = mockDB.findAll('assignments', 'classId', currentUser.classId);
+            
+            if (assignments.length === 0) {
+                taskList.innerHTML = `<div class="text-center text-gray-500 p-4 bg-gray-50 rounded-lg">Belum ada tugas untuk kelas ini.</div>`;
+                return;
+            }
+
+            assignments.forEach(task => {
+                let submission = mockDB.data.submissions.find(s => s.studentId === currentUser.id && s.assignmentId === task.id);
+                let status = 'Belum Dikumpulkan';
+                let grade = null;
+                
+                if(submission){
+                    status = submission.status;
+                    grade = submission.grade;
+                }
+                
+                // Check for late submission
+                const isLate = new Date() > new Date(task.deadline) && status === 'Belum Dikumpulkan';
+                if (isLate) status = 'Terlambat';
+
+                const card = document.createElement('div');
+                card.className = 'bg-white p-4 rounded-lg shadow-md task-card cursor-pointer';
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="font-bold text-lg">${task.title} <span class="text-sm font-normal text-gray-500">(${task.type})</span></h3>
+                            <p class="text-sm text-gray-600">Deadline: ${formatDate(task.deadline)}</p>
+                        </div>
+                        <div>${getStatusBadge(status)}</div>
+                    </div>
+                    ${grade ? `<p class="text-sm mt-2"><b>Nilai:</b> ${grade}</p>` : ''}
+                `;
+                card.addEventListener('click', () => showStudentTaskModal(task, submission, isLate));
+                taskList.appendChild(card);
+            });
+        }
+        
+        function showStudentTaskModal(task, submission, isLate) {
+             modalTitle.textContent = task.title;
+             
+             let status = submission ? submission.status : (isLate ? 'Terlambat' : 'Belum Dikumpulkan');
+             
+             let contentHTML = `
+                <div class="space-y-4">
+                    <p><strong>Jenis:</strong> ${task.type}</p>
+                    <p><strong>Tanggal Dibuat:</strong> ${formatDate(task.createdAt)}</p>
+                    <p><strong>Deadline:</strong> ${formatDate(task.deadline)}</p>
+                    <div class="p-3 bg-gray-50 rounded-md">
+                        <p><strong>Deskripsi:</strong></p>
+                        <p>${task.description}</p>
+                    </div>
+                    <hr>
+                    <p><strong>Status:</strong> ${getStatusBadge(status)}</p>
+                `;
+
+            if (submission) {
+                contentHTML += `
+                    <p><strong>File Terkirim:</strong> <a href="${submission.fileURL}" target="_blank" class="text-indigo-600 hover:underline">${submission.fileName}</a></p>
+                    <p><strong>Waktu Mengumpulkan:</strong> ${formatDate(submission.submittedAt)}</p>
+                `;
+                if(submission.status === 'Sudah Dinilai') {
+                     contentHTML += `
+                        <p class="font-bold text-xl"><strong>Nilai:</strong> ${submission.grade}</p>
+                        <div class="mt-2 p-3 bg-green-50 rounded-md border border-green-200">
+                            <p class="font-semibold">Catatan dari Guru:</p>
+                            <p>${submission.notes || 'Tidak ada catatan.'}</p>
+                        </div>
+                     `;
+                }
+            } else if (!isLate) {
+                contentHTML += `
+                    <form id="submission-form">
+                        <label for="task-file" class="block text-gray-700 text-sm font-bold mb-2">Upload File Tugas:</label>
+                        <input type="file" id="task-file" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" required>
+                        <button type="submit" class="mt-4 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded">Kumpulkan Tugas</button>
+                    </form>
+                `;
+            } else {
+                 contentHTML += `<p class="p-3 text-center bg-yellow-100 text-yellow-800 rounded-md">Anda sudah melewati batas waktu pengumpulan tugas ini.</p>`;
+            }
+                
+             contentHTML += `</div>`;
+             modalContent.innerHTML = contentHTML;
+
+             const submissionForm = document.getElementById('submission-form');
+             if(submissionForm) {
+                 submissionForm.addEventListener('submit', (e) => {
+                     e.preventDefault();
+                     const fileInput = document.getElementById('task-file');
+                     if (fileInput.files.length > 0) {
+                         showLoading(true);
+                         setTimeout(() => { // Simulate upload delay
+                            const file = fileInput.files[0];
+                            const fileUrl = URL.createObjectURL(file); // Create a temporary URL for the uploaded file
+                            const newSubmission = {
+                                studentId: currentUser.id,
+                                assignmentId: task.id,
+                                submittedAt: new Date().toISOString().split('T')[0],
+                                status: 'Sudah Dikumpulkan',
+                                fileURL: fileUrl, // Use the object URL
+                                fileName: file.name,
+                                notes: ''
+                            };
+                            mockDB.add('submissions', newSubmission);
+                            hideModal();
+                            renderStudentDashboard();
+                            showLoading(false);
+                         }, 1500);
+                     }
+                 });
+             }
+             
+             showModal();
+        }
+
+        // --- Teacher Dashboard ---
+        function renderTeacherDashboard() {
+            showScreen('teacher');
+            document.getElementById('teacher-welcome-name').textContent = currentUser.username;
+            populateClassDropdowns();
+            renderTeacherTaskView();
+
+            // Setup form listeners only once
+            const addClassForm = document.getElementById('add-class-form');
+            const addStudentForm = document.getElementById('add-student-form');
+            const addTaskForm = document.getElementById('add-task-form');
+
+            if (!addClassForm.dataset.listener) {
+                addClassForm.addEventListener('submit', handleAddClass);
+                addClassForm.dataset.listener = true;
+            }
+            if (!addStudentForm.dataset.listener) {
+                addStudentForm.addEventListener('submit', handleAddStudent);
+                addStudentForm.dataset.listener = true;
+            }
+            if (!addTaskForm.dataset.listener) {
+                addTaskForm.addEventListener('submit', handleAddTask);
+                addTaskForm.dataset.listener = true;
+            }
+        }
+        
+        function populateClassDropdowns() {
+            const dropdowns = [document.getElementById('new-student-class'), document.getElementById('new-task-class')];
+            dropdowns.forEach(dropdown => {
+                dropdown.innerHTML = `<option value="">Pilih Kelas</option>`;
+                mockDB.data.classes.forEach(c => {
+                    const option = document.createElement('option');
+                    option.value = c.id;
+                    option.textContent = c.name;
+                    dropdown.appendChild(option);
+                });
+            });
+        }
+        
+        function handleAddClass(e) {
+            e.preventDefault();
+            const classNameInput = document.getElementById('new-class-name');
+            const className = classNameInput.value.trim();
+            if (className) {
+                mockDB.add('classes', { name: className });
+                classNameInput.value = '';
+                populateClassDropdowns();
+                renderTeacherTaskView();
+            }
+        }
+
+        function handleAddStudent(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('new-student-name');
+            const classInput = document.getElementById('new-student-class');
+            const passwordInput = document.getElementById('new-student-password');
+            
+            const newStudent = {
+                name: nameInput.value.trim().toLowerCase(),
+                classId: classInput.value,
+                password: passwordInput.value
+            };
+            if(newStudent.name && newStudent.classId && newStudent.password) {
+                mockDB.add('students', newStudent);
+                nameInput.value = '';
+                classInput.value = '';
+                passwordInput.value = '';
+                renderTeacherTaskView(); // Refresh view to show new student counts
+            }
+        }
+        
+        function handleAddTask(e) {
+            e.preventDefault();
+            const form = e.target;
+            const newTask = {
+                title: form['new-task-title'].value,
+                description: form['new-task-desc'].value,
+                type: form['new-task-type'].value,
+                createdAt: new Date().toISOString().split('T')[0],
+                deadline: form['new-task-deadline'].value,
+                classId: form['new-task-class'].value
+            };
+            mockDB.add('assignments', newTask);
+            form.reset();
+            renderTeacherTaskView();
+        }
+
+        function renderTeacherTaskView() {
+            const container = document.getElementById('teacher-task-view');
+            container.innerHTML = '';
+            
+            mockDB.data.classes.forEach(c => {
+                const classSection = document.createElement('div');
+                classSection.className = 'mb-8';
+                
+                const studentsInClass = mockDB.findAll('students', 'classId', c.id);
+                const assignmentsForClass = mockDB.findAll('assignments', 'classId', c.id);
+                
+                classSection.innerHTML = `<h4 class="text-xl font-bold mb-3 p-2 bg-gray-100 rounded">${c.name} <span class="text-sm font-normal text-gray-600">(${studentsInClass.length} siswa)</span></h4>`;
+                
+                if (assignmentsForClass.length === 0) {
+                    classSection.innerHTML += `<p class="text-gray-500 ml-2">Belum ada tugas untuk kelas ini.</p>`;
+                } else {
+                    const taskListContainer = document.createElement('div');
+                    taskListContainer.className = 'flex flex-col space-y-3';
+                    
+                    assignmentsForClass.forEach(task => {
+                        const submissions = mockDB.findAll('submissions', 'assignmentId', task.id);
+                        const graded = submissions.filter(s => s.status === 'Sudah Dinilai').length;
+                        
+                        const taskElement = document.createElement('div');
+                        taskElement.className = 'border p-3 rounded-lg task-card cursor-pointer';
+                        taskElement.innerHTML = `
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="font-semibold">${task.title}</p>
+                                    <p class="text-sm text-gray-500">Deadline: ${formatDate(task.deadline)}</p>
+                                </div>
+                                <div class="text-sm">
+                                    <span class="font-semibold">${submissions.length}/${studentsInClass.length}</span> Mengumpulkan<br>
+                                    <span class="font-semibold">${graded}/${submissions.length}</span> Dinilai
+                                </div>
+                            </div>
+                        `;
+                        taskElement.addEventListener('click', () => showTeacherTaskModal(task, c));
+                        taskListContainer.appendChild(taskElement);
+                    });
+                     classSection.appendChild(taskListContainer);
+                }
+                container.appendChild(classSection);
+            });
+        }
+        
+        function showTeacherTaskModal(task, taskClass) {
+            modalTitle.textContent = `Detail Tugas: ${task.title} (${taskClass.name})`;
+
+            let contentHTML = `
+                <div class="space-y-3 mb-4 p-3 bg-gray-50 rounded-md">
+                    <p><strong>Deskripsi:</strong> ${task.description}</p>
+                    <p><strong>Deadline:</strong> ${formatDate(task.deadline)}</p>
+                </div>
+                <h4 class="font-semibold mb-2">Daftar Pengumpulan Siswa:</h4>
+                <div class="space-y-2 max-h-60 overflow-y-auto">
+            `;
+            
+            const studentsInClass = mockDB.findAll('students', 'classId', task.classId);
+            
+            studentsInClass.forEach(student => {
+                const submission = mockDB.data.submissions.find(s => s.studentId === student.id && s.assignmentId === task.id);
+                let status = submission ? submission.status : 'Belum Dikumpulkan';
+                let gradeButton = '';
+                let fileName = '';
+
+                if (submission) {
+                     fileName = `<a href="${submission.fileURL}" target="_blank" class="text-indigo-600 hover:underline text-sm">${submission.fileName}</a>`;
+                     gradeButton = `<button data-submission-id="${submission.id}" data-student-name="${student.name}" class="grade-btn text-sm ${submission.status === 'Sudah Dinilai' ? 'bg-green-500' : 'bg-blue-500'} hover:bg-opacity-80 text-white py-1 px-3 rounded">
+                                        ${submission.status === 'Sudah Dinilai' ? 'Lihat Nilai' : 'Beri Nilai'}
+                                   </button>`;
+                }
+
+                contentHTML += `
+                    <div class="flex justify-between items-center p-2 border rounded-md">
+                        <div>
+                           <p class="font-medium">${student.name}</p>
+                           ${fileName}
+                        </div>
+                        <div class="flex items-center space-x-2">
+                           ${getStatusBadge(status)}
+                           ${gradeButton}
+                        </div>
+                    </div>
+                `;
+            });
+
+            contentHTML += `</div>`;
+            modalContent.innerHTML = contentHTML;
+
+            document.querySelectorAll('.grade-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const submissionId = btn.dataset.submissionId;
+                    const studentName = btn.dataset.studentName;
+                    const submission = mockDB.find('submissions', 'id', submissionId);
+                    showGradingModal(submission, studentName, task.title);
+                });
+            });
+
+            showModal();
+        }
+
+        function showGradingModal(submission, studentName, taskTitle) {
+            modalTitle.textContent = `Beri Nilai - ${studentName} (${taskTitle})`;
+            
+            modalContent.innerHTML = `
+                <p class="mb-4">File yang dikumpulkan: <a href="${submission.fileURL}" target="_blank" class="text-indigo-600 hover:underline">${submission.fileName}</a></p>
+                <form id="grading-form">
+                    <div class="mb-4">
+                        <label for="grade" class="block text-gray-700 text-sm font-bold mb-2">Nilai (Angka/Huruf)</label>
+                        <input type="text" id="grade" value="${submission.grade || ''}" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="notes" class="block text-gray-700 text-sm font-bold mb-2">Catatan/Koreksi</label>
+                        <textarea id="notes" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" rows="4">${submission.notes || ''}</textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-2 px-4 rounded">Simpan Penilaian</button>
+                </form>
+            `;
+            
+            document.getElementById('grading-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const grade = document.getElementById('grade').value;
+                const notes = document.getElementById('notes').value;
+                
+                mockDB.update('submissions', submission.id, {
+                    grade: grade,
+                    notes: notes,
+                    status: 'Sudah Dinilai'
+                });
+                
+                hideModal();
+                renderTeacherTaskView(); // Refresh main dashboard view
+            });
+        }
+        
+        // --- Initialization ---
+        function init() {
+            modalCloseBtn.addEventListener('click', hideModal);
+
+            const savedUser = sessionStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                if (currentUser.role === 'student') {
+                    renderStudentDashboard();
+                } else if (currentUser.role === 'teacher') {
+                    renderTeacherDashboard();
+                }
+            } else {
+                showScreen('login');
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
+
+
+
